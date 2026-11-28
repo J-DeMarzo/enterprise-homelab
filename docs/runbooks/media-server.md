@@ -102,3 +102,4 @@ ssh dmz-edge 'sudo cat /etc/caddy/Caddyfile' | diff - infra/Caddyfile   # live m
 | Sonarr/Radarr: "download client places downloads in … that does not appear to exist" | Harmless until the first download in that category creates the folder |
 | qBittorrent has no peers | `qbit-status.sh`; compare qBittorrent's listen port with `docker exec gluetun cat /tmp/gluetun/forwarded_port`. The watchdog restarts it within 5 min |
 | Root gets "Permission denied" on `/data` | Expected (`root_squash`). Use `sudo -u media` |
+| Deleting in Jellyfin fails ("Access to the path … is denied"), even as admin | By design: Jellyfin mounts `/data` **read-only**, so the internet-facing app can't wipe the library. Delete in Radarr or Sonarr with *delete files* ticked; deleting a monitored title any other way makes them download it again |
