@@ -61,7 +61,7 @@ All in one Compose project, `/opt/media-stack/compose.yaml`. Every container run
 4. The download lands in `/data/downloads/…/complete/<category>`. The app **hardlinks** it into the library with a clean name. Torrents keep seeding from the same blocks, so no extra space is used.
 5. The app tells Jellyfin to rescan, Bazarr fetches subtitles, and the title shows up in Jellyfin.
 
-*Evidence (2026-11-28):* an end-to-end test with *Big Buck Bunny* (2008, Creative Commons) went Radarr → indexer → SABnzbd → import → Jellyfin. The first release failed in SABnzbd ("cannot be completed": articles missing at the provider). Radarr blocklisted it and the second release imported. Jellyfin showed the film only after a manual library scan, which is still open below.
+*Evidence (2026-11-28):* an end-to-end test with *Big Buck Bunny* (2008, Creative Commons) went Radarr → indexer → SABnzbd → import → Jellyfin. The first release failed in SABnzbd ("cannot be completed": articles missing at the provider). Radarr blocklisted it and the second release imported. Jellyfin showed the film only after a manual library scan. The next import that day (a family request through Seerr) appeared in Jellyfin by itself, so Radarr's rescan notification works.
 
 ## Storage
 
@@ -115,4 +115,3 @@ After a reboot everything starts by itself in the right order (tested 2026-11-28
 - **Config backups are on the same disk** as the configs. Media on `pax` isn't backed up either (same gap as the rest of the lab: [storage](storage.md#known-gap-backups)).
 - **The gateway rule for dmz-edge → victra is broader than intended** (T42, [firewall rules](firewall-rules.md#media-server-rules)). victra's host firewall is the only thing limiting dmz-edge to 8096 and 5055.
 - **The monthly update's health check** gives each app one try, so a slow starter (Bazarr on 2026-11-01) is reported as a failure, and it doesn't check SABnzbd yet.
-- **Jellyfin didn't rescan on import** in the 2026-11-28 test, although Radarr's Jellyfin connection is set to. To watch on the next import.
