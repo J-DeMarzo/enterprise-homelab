@@ -48,6 +48,17 @@ Found and fixed on 2026-10-01: `30.12.10.in-addr.arpa` (VLAN 30 reverse lookups)
 | bots | A | 10.12.30.101 | ✅ |
 | dmz-edge | A | 10.12.50.10 | no reverse zone for the DMZ |
 
+## Split-horizon zone: `kenneltube.demarzo.dev`
+
+The [media server](media-server.md) is published at `kenneltube.demarzo.dev` and `requests.kenneltube.demarzo.dev`. Public DNS for them is in Cloudflare and points at the home IP. The ER605 doesn't do NAT loopback, so from inside the house that address doesn't work. dns1 therefore holds its own zone, **`kenneltube.demarzo.dev`**, which overrides the public answer for lab clients and sends them straight to dmz-edge. dns2 serves the same records (synced since 2026-10-03).
+
+| Name | Type | Value | Added |
+|---|---|---|---|
+| `kenneltube.demarzo.dev` (apex) | A | 10.12.50.10 | 2026-10-03 |
+| `requests` | A | 10.12.50.10 | 2026-11-28 |
+
+Every new public Kennel Tube name needs a record here as well as in Cloudflare ([runbook](../runbooks/media-server.md#public-side-dmz-edge)). Only `demarzo.dev` names under `kenneltube` are overridden. `demarzo.dev` itself still resolves publicly.
+
 ## API access
 
 **Technitium's built-in "Everyone" group** includes every user implicitly and, by default, can *view* Logs, Cache, DNS Client, Allowed, Blocked and Apps. A brand-new "read-only" user can therefore download the raw query logs: every client's lookups, before the household privacy filter in Splunk. On both servers, "Everyone" has been removed from those sections (2026-10-01). Non-admin users get only what's granted to them by name.
@@ -56,6 +67,7 @@ Found and fixed on 2026-10-01: `30.12.10.in-addr.arpa` (VLAN 30 reverse lookups)
 |---|---|---|---|
 | `admin` | both | everything | owner, console only |
 | `ops` | dns1 | View + Modify on the four zones | `ops` (API) |
+| `jellyfin` | dns1 | The `kenneltube.demarzo.dev` zone only (created 2026-10-03). Token on `ops` at `~/.config/victra/technitium.token` | `ops` (API), for Kennel Tube records |
 | `homepage` | both | Dashboard: View | homepage's DNS widgets |
 
 

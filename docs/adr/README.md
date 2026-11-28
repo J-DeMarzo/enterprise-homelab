@@ -18,6 +18,7 @@ ADRs 0001–0004 were written after the fact, describing decisions already in pl
 | [0010](0010-local-llm-host.md) | Local LLM host: CPU-only Ollama in Servers, reachable only from ops | Accepted |
 | [0011](0011-soc-casework-own-repo.md) | SOC case work moves to its own repo; Splunk and detections stay here | Accepted |
 | [0012](0012-discord-bot-unprivileged.md) | The Discord bot runs as an unprivileged user with no built-in tools | Accepted |
+| [0013](0013-media-server-published-through-dmz-edge.md) | The media server is bare metal in Servers and published only through dmz-edge | Accepted |
 
 ## Template
 

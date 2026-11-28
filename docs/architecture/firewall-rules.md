@@ -1,6 +1,6 @@
 # Firewall rules (Omada gateway ACLs)
 
-**Status:** default-deny between VLANs is **enforced** as of 2026-09-30. All 29 original tests pass. The 2026-10-01 retests after the [agent-workstation move](../adr/0008-agent-workstation-in-management-bots-scoped.md) found and removed one undocumented rule (T36).
+**Status:** default-deny between VLANs is **enforced** as of 2026-09-30. All 29 original tests pass. The 2026-10-01 retests after the [agent-workstation move](../adr/0008-agent-workstation-in-management-bots-scoped.md) found and removed one undocumented rule (T36). The media server's rules (2026-10-03) are in [their own section](#media-server-rules), with an open finding (T42b).
 
 ## Design
 An allow-list with a default-deny at the bottom. Omada evaluates gateway ACLs top-down and the first match wins. Rules 1–9 permit specific flows, rule 10 isolates Guest, rule 11 blocks the gateway's own admin UI, and rule 12 denies everything else between VLANs. Management isn't in the deny rules' source lists, so it keeps full reach. The policy matrix is in [network.md](network.md#segmentation-policy).
@@ -121,6 +121,29 @@ Run from `dmz-edge` (10.12.50.10). Each blocked attempt was checked in Splunk (`
 **Lesson from T36:** the rules table above must match the gateway. Any gateway change gets recorded the same day, and every new guest gets a reachability check from its own address before it's considered done.
 
 Not tested by me: rules 1, 3, and 4 start from the owner's personal devices, where I can't run tests.
+
+## Media server rules
+
+Added on 2026-10-03 when the [media server](media-server.md) (Kennel Tube) was built, and **not recorded here until 2026-11-28**: the same gap T36 was about. They're documented from the build notes. Their positions in the rules table above, and their exact names, still need to be read off the controller.
+
+| What | Setting |
+|---|---|
+| Port forward (NAT, not an ACL) | WAN1 **TCP 443 → 10.12.50.10:443** (dmz-edge). The only inbound forward |
+| ACL: DMZ → Servers | Permit `dmz-edge` → `victra` (10.12.30.50). The build notes say :8096 only. T42 says it's wider |
+| ACL: Internal, IoT → DMZ | Permit → `dmz-edge` :443, so home devices (including TVs on IoT) can use the public names through the internal zone |
+
+An earlier version of the forward pointed straight at victra:443. It was moved to dmz-edge the same day; victra has never listened on 443.
+
+### Test results (2026-11-28)
+
+Run from `dmz-edge`, TCP connects with a 4 s timeout, then `index=netfw sourcetype=omada:gateway src_ip=10.12.50.10` in Splunk. Gateway events from *after* the probe were already indexed when it was checked, so a missing block event means the gateway let the packet through.
+
+| # | From → To | Port | Expected | Result | Pass |
+|---|---|---|---|---|---|
+| T42 | dmz-edge → victra Jellyfin, Seerr | 8096, 5055 | ✅ | OPEN | ✅ |
+| T42b | dmz-edge → victra Sonarr, Prowlarr, SABnzbd, SSH | 8989, 9696, 8085, 22 | ❌ at the gateway | Timed out, but **no gateway block events**: dropped by victra's own firewall (`DOCKER-USER`, UFW) only | ⚠️ |
+
+**T42b finding:** the gateway rule for dmz-edge → victra is broader than the build notes say. Probably the whole host. Nothing is exposed today, because victra's host firewall allows only 8096 and 5055 from outside its own admin sources. But like the T40 finding, the gateway half of the defense in depth is missing. **Fix:** narrow the ACL to an IP-Port group `victra apps` = 10.12.30.50 · 8096, 5055, then rerun T42/T42b and expect rule 12 block events for the T42b ports.
 
 ## Planned changes (Splunk, roadmap Phase 3)
 | Change | Reason |

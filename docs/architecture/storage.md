@@ -11,6 +11,7 @@
 | `Templates` | NFS (from sefi) | cluster-wide | LXC templates | |
 | `VM-Templates` | NFS (from sefi) | cluster-wide | Golden VM image (9001; `Kali-Master` 9000 lives on sevro's `fast-local`, see [rebuild-kali](../runbooks/rebuild-kali.md)) and verified cloud images (`import/`) | Any node can clone from them |
 | `Snippets` | NFS (from sefi) | cluster-wide | Cloud-init snippets, hookscripts | |
+| `pax/media` | ZFS dataset, NFS 4.2 export | sefi → `victra` only (`rw,root_squash`) | Media libraries and downloads for the [media server](media-server.md), mounted at `/data` | recordsize 1M, atime off. Libraries and downloads share the dataset so imports are hardlinks. App databases stay on victra's local disk |
 
 On Sefi the same shares show up as local `dir` storage, since they live on `pax`. Sefi's `ISO` storage (`/pax/iso`) also allows `import` content, so Sefi VMs can be built from the same verified cloud image.
 

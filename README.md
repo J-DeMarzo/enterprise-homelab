@@ -42,8 +42,9 @@ flowchart TB
 | **SIEM** | Splunk Enterprise: Universal Forwarders, Sysmon, DNS and firewall logs, a homemade alert queue on Splunk Free ([ADR 0006](docs/adr/0006-soc-focus-with-splunk.md)) |
 | **Targets** | Linux hosts and a deliberately vulnerable web app on the isolated lab VLAN, with Universal Forwarders (a Windows target is deferred). An Active Directory estate was built and retired 2026-10-14 ([`ad-lab-v1`](https://github.com/J-DeMarzo/enterprise-homelab/tree/ad-lab-v1)) |
 | **Core services** | Redundant Technitium DNS (`demarzo.lab`) split across failure domains |
+| **Household service** | A media server (Jellyfin + request/download automation) on a bare-metal host, published through a DMZ reverse proxy, with a VPN-only download path ([ADR 0013](docs/adr/0013-media-server-published-through-dmz-edge.md)) |
 
-Detail: [overview](docs/architecture/overview.md) · [network](docs/architecture/network.md) · [firewall rules](docs/architecture/firewall-rules.md) · [compute](docs/architecture/compute.md) · [storage](docs/architecture/storage.md) · [DNS](docs/architecture/dns.md) · [live inventory](docs/inventory.md)
+Detail: [overview](docs/architecture/overview.md) · [network](docs/architecture/network.md) · [firewall rules](docs/architecture/firewall-rules.md) · [compute](docs/architecture/compute.md) · [storage](docs/architecture/storage.md) · [DNS](docs/architecture/dns.md) · [media server](docs/architecture/media-server.md) · [live inventory](docs/inventory.md)
 
 ## Skills demonstrated
 

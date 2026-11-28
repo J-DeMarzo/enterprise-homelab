@@ -21,6 +21,14 @@ Node names come from Pierce Brown's *Red Rising* series. The cluster is named `T
 
 A lower-power node that is mainly the storage server (see [storage.md](storage.md)). It also runs the services that shouldn't share fate with the cluster: `dns2` and the `ops` VM.
 
+## Bare-metal hosts
+
+| Host | Hardware | OS | IP | Role |
+|---|---|---|---|---|
+| victra | Intel N100 mini PC, 16 GB RAM, NVMe | Ubuntu Server 26.04, Docker | 10.12.30.50 | [Media server](media-server.md) (Jellyfin + *arr stack). Bare metal for Intel Quick Sync transcoding ([ADR 0013](../adr/0013-media-server-published-through-dmz-edge.md)) |
+
+Bare-metal hosts follow the same admin model as guests (`demarzo` with passwordless sudo, the ops key, no root SSH), but they aren't in the generated [inventory](../inventory.md), have no snapshots, and have no Proxmox notes card. This table and the host's own doc page take their place.
+
 ## Guest standards
 
 | Standard | Practice |

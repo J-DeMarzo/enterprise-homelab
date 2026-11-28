@@ -15,6 +15,7 @@
 | Compute | Proxmox cluster `TheRising` (darrow, ragnar, sevro) + standalone `Sefi` | [compute.md](compute.md) |
 | Storage | Per-node ZFS for guest disks, `pax` ZFS pool on Sefi shared over NFS | [storage.md](storage.md) |
 | Name resolution | Technitium DNS pair, zone `demarzo.lab` | [dns.md](dns.md) |
+| Household service | Media server (Kennel Tube) on bare-metal `victra`, published through `dmz-edge` | [media-server.md](media-server.md) |
 
 ## Why two Proxmox environments?
 
@@ -29,7 +30,7 @@ See the generated [inventory](../inventory.md). In short:
 | dns1 / dns2 | Internal DNS (Technitium) | sevro / sefi |
 | ops | Headless admin jump box and agent workstation: herdr running Claude Code, Codex, Copilot, Grok and OpenCode ([runbook](../runbooks/agent-clis.md)), the Proxmox MCP (Ubuntu 24.04, rebuilt 2026-09-30). Ansible/Terraform control node when that resumes ([ADR 0006](../adr/0006-soc-focus-with-splunk.md)). Pushes the Claude plan-usage feed to homepage ([runbook](../runbooks/claude-usage-feed.md)) | sefi |
 | ubuntu-2404-ci | Golden Ubuntu template (9001) for Splunk and future VMs | sevro (disk on pax) |
-| dmz-edge | Internet-facing edge in the DMZ: Caddy + cloudflared (Cloudflare Tunnel) for demarzo.dev | sefi |
+| dmz-edge | Internet-facing edge in the DMZ: Caddy + cloudflared (Cloudflare Tunnel) for demarzo.dev, and Caddy with a port forward for the [media server](media-server.md)'s public names | sefi |
 | splunk | SIEM: Splunk Enterprise (VMID 151, built from template 9001) | darrow |
 | llm | Local LLM: Ollama CPU-only with `qwen3.5:4b` (LXC 100), API reachable from ops only ([ADR 0010](../adr/0010-local-llm-host.md), [runbook](../runbooks/deploy-llm.md)) | darrow |
 | homepage | Lab dashboard | ragnar |
@@ -38,3 +39,5 @@ See the generated [inventory](../inventory.md). In short:
 | godseye | [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) live 3D globe (LXC 202), internal only: Management and Internal ([runbook](../runbooks/deploy-godseye.md)) | sevro |
 | kali / Kali-Master | Offensive-security VM and its golden template | sevro / sevro |
 | Omarchy | Linux desktop VM (stopped) | darrow |
+
+Not a guest: **victra** (10.12.30.50), a bare-metal mini PC running the [media server](media-server.md) ([compute](compute.md#bare-metal-hosts)).
