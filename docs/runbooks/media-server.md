@@ -10,7 +10,7 @@ Everything runs from `ops`. `ssh victra` and `ssh dmz-edge` log in as `demarzo` 
 |---|---|
 | Stack definition | victra: `/opt/media-stack/compose.yaml`, `.env` |
 | App settings and databases | victra: `/opt/media-stack/config/<app>` (local NVMe, never NFS) |
-| Secrets: admin password, family passwords, Jellyfin API key | victra: `/opt/media-stack/secrets/` (root only) |
+| Secrets: *arr admin password, Jellyfin admin account, family passwords, Jellyfin API key | victra: `/opt/media-stack/secrets/` (root only). The Jellyfin admin account works from home or over Tailscale only; away from home, use a regular account |
 | VPN settings and WireGuard key | victra: `/opt/media-stack/vpn.env` (root only) |
 | Config backups | victra: `/opt/media-stack/backups/` (root only; the update job keeps the last 3) |
 | One-off setup scripts (safe to re-run) | victra: `/opt/media-stack/wire-*.sh`, `qbit-status.sh` |
