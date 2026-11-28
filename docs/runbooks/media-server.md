@@ -41,7 +41,7 @@ Always pass `--profile vpn`, or Compose silently skips Gluetun and qBittorrent:
 cd /opt/media-stack && sudo docker compose --profile vpn up -d     # or: stop / ps / logs <app>
 ```
 
-**Monthly update** runs by itself on the first Sunday around 04:00. Run it by hand with `sudo systemctl start media-stack-update`, and read `journalctl -t media-stack-update`. A single `FAILED:` line right after an update is often a slow starter; re-run the health check before restoring anything.
+**Monthly update** runs by itself on the first Sunday around 04:00. Run it by hand with `sudo systemctl start media-stack-update`, and read `journalctl -t media-stack-update`. Each app gets up to 3 minutes to answer, so a `FAILED:` line means it really didn't come up. Check again without updating anything: `sudo media-stack-update --check`. When adding a service, add it to `SERVICES` at the top of the script.
 
 **Manual update** (what was done on 2026-11-28):
 1. Check nobody is watching: `pgrep ffmpeg` on victra, or Jellyfin's dashboard.
@@ -62,7 +62,7 @@ The SABnzbd addition (2026-11-28) is the pattern:
 3. Create its folders on the share **as `media`**: `sudo -u media install -d -m 2775 /data/…`. Root gets "Permission denied" because the export squashes root.
 4. `sudo docker compose --profile vpn config -q`, then `sudo docker compose up -d <app>`.
 5. Test writes as the app's user, not root: `sudo docker exec -u 1010:1010 <app> touch /data/…/.w`.
-6. Add it to the health checks in `/usr/local/sbin/media-stack-update` and to this runbook.
+6. Add it to `SERVICES` at the top of `/usr/local/sbin/media-stack-update`, run `sudo media-stack-update --check`, and add it to this runbook.
 
 ## Download clients and indexers
 

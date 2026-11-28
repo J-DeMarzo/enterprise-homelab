@@ -101,7 +101,7 @@ From the internet only 443 is open, and only Jellyfin and Seerr sit behind it. S
 
 | What | When | Log |
 |---|---|---|
-| `media-stack-update`: pull images; if any changed, stop the stack, back up configs (last 3 kept in `/opt/media-stack/backups`), start on the new images, health-check every app, prune old images | First Sunday of the month, ~04:00 | `journalctl -t media-stack-update` |
+| `media-stack-update`: pull images; if any changed, stop the stack, back up configs (last 3 kept in `/opt/media-stack/backups`), start on the new images, health-check every app (each gets up to 3 min to answer; fixed 2026-11-28 after a slow Bazarr start was reported as a failure on 2026-11-01), prune old images. `--check` runs the health check alone | First Sunday of the month, ~04:00 | `journalctl -t media-stack-update` |
 | `qbit-watchdog`: restart qBittorrent if it lost the VPN network or its DHT stalled after a reconnect | every 5 min | `journalctl -t qbit-watchdog` |
 | Gluetun port-forward hook: writes the provider's new forwarded port into qBittorrent | on each tunnel connect | `docker logs gluetun` |
 | Ubuntu security updates (unattended-upgrades). **No automatic reboot** | daily | `/var/log/unattended-upgrades/` |
@@ -114,4 +114,3 @@ After a reboot everything starts by itself in the right order (tested 2026-11-28
 - **No Splunk forwarder on victra.** Its journal, SSH logins and `DOCKER-USER` drops aren't in the SIEM. dmz-edge's Caddy logs for both Kennel Tube names *are* indexed (`index=web`), because the forwarder there watches all of `/var/log/caddy/`. Those logs hold household members' IPs, so they need the same treatment as other household data ([ADR 0007](../adr/0007-splunk-topology-and-household-data.md)).
 - **Config backups are on the same disk** as the configs. Media on `pax` isn't backed up either (same gap as the rest of the lab: [storage](storage.md#known-gap-backups)).
 - **The gateway rule for dmz-edge → victra is broader than intended** (T42, [firewall rules](firewall-rules.md#media-server-rules)). victra's host firewall is the only thing limiting dmz-edge to 8096 and 5055.
-- **The monthly update's health check** gives each app one try, so a slow starter (Bazarr on 2026-11-01) is reported as a failure, and it doesn't check SABnzbd yet.
